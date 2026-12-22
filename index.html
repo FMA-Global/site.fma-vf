@@ -664,11 +664,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .st-l{display:block;margin-top:2vh;max-width:26ch;font:300 var(--fs-b)/1.45 var(--sora);color:rgba(254,248,243,.62)}
 /* entregas */
 .p-ent{width:150vh;display:flex;flex-direction:column;justify-content:center}
-.ent-card{border:1px solid rgba(254,248,243,.12);border-radius:28px 28px 0 28px;background:#080808;padding:clamp(24px,6vh,64px) clamp(22px,6vh,72px) clamp(16px,4vh,44px)}
-.ent-card .lab{margin-bottom:3.5vh}
+.ent-card{width:100%}
+.ent-card .lab{margin-bottom:3.5vh;font-size:clamp(14px,2vh,20px);gap:18px}
+.ent-card .lab::before{width:44px}
 .ent{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8vh}
-.ent li{display:flex;align-items:center;gap:clamp(14px,2.2vh,24px);padding:2.4vh 0;border-top:1px solid rgba(254,248,243,.12);font:400 clamp(20px,3vh,38px)/1.15 var(--disp);letter-spacing:-.02em;cursor:default}
-.ent li i{flex:none;display:grid;place-items:center;width:clamp(26px,4.2vh,44px);height:clamp(26px,4.2vh,44px);border-radius:50%;background:var(--strike)}
+.ent li{display:flex;align-items:center;gap:clamp(12px,1.8vh,20px);padding:2vh 0;border-top:1px solid rgba(254,248,243,.12);font:400 clamp(17px,2.5vh,30px)/1.15 var(--disp);letter-spacing:-.02em;cursor:default}
+.ent li i{flex:none;display:grid;place-items:center;width:clamp(22px,3.4vh,34px);height:clamp(22px,3.4vh,34px);border-radius:50%;background:var(--strike)}
 .ent li svg{width:55%;height:55%;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* assinatura */
 .p-sign{width:100vw;min-width:150vh;background:var(--cream);color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
