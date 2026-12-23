@@ -2518,12 +2518,6 @@ function caseHTML(i){
   const toGal = L === CASES && ni < 0 && !!document.getElementById('galeria');
   const nx = ni >= 0 ? L[ni] : null;
   const [cat, ano] = k.c.split(' · '), S = k.s, ent = k.e.split('·').map(x => x.trim()), st = STATS[k.t] || [];
-  // "Contar" sem números de destaque: a tela leva uma mídia no lugar deles (a última da galeria ou, sem galeria, a última do Criar); sem mídia sobrando, fica só o texto, na largura dele
-  let con = null;
-  if (S[4] && !st.length){
-    if (P.gal.length){ const g = P.gal[P.gal.length - 1]; con = g.pop(); if (!g.length) P.gal.pop(); }
-    else if (P.cri.length > 1) con = P.cri.pop();
-  }
   const col = j => `<div class="col"><span class="onum" data-par=".18">${pad(j + 1)}</span><div class="lab rv">${pad(j + 1)} · ${S[j][0]}</div><h3 class="t-t">${words(S[j][1] || S[j][0])}</h3><p class="t-b rv" style="--d:.2s">${S[j][2]}</p></div>`;
   const vidTag = m => m && m.ph ? '<span class="play"><b>▶</b>Vídeo · em breve</span>' : '';
   const vfig = (m, cap = '', extra = '') => fig(m, cap, extra, isVert() ? '' : 'width:calc(var(--h)*var(--ar));height:var(--h)');
@@ -2559,7 +2553,7 @@ function caseHTML(i){
         <button type="button" class="film-mute" aria-label="Tirar o som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="i-on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="i-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     </figure></section>`; })())(FILM[k.t])}
   ${out.join('\n  ')}
-  ${S[4] && !st.length ? (con ? `<section class="p p-tx p-ctx" data-l="${S[4][0]}">${col(4)}${vfig(con)}</section>` : `<section class="p p-duo p-duo-1" data-l="${S[4][0]}">${col(4)}</section>`) : S[4] ? `<section class="p p-res" data-l="${S[4][0]}">${col(4)}<div></div>
+  ${S[4] ? `<section class="p p-res" data-l="${S[4][0]}">${col(4)}<div></div>
     ${st.length ? `<div class="stats">${st.map(([v, l], j) => `<div class="st rv" style="--d:${.1 + j*.12}s"><span class="st-n" data-v="${v}">${v}</span><span class="st-l">${l}</span></div>`).join('')}</div>` : ''}</section>` : ''}
   <section class="p p-ent" data-l="Entregas"><div class="ent-card"><div class="lab rv">Entregas</div><ul class="ent">${ent.map((x, j) => `<li class="rv" style="--d:${(j*.06).toFixed(2)}s"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></i><span>${x}</span></li>`).join('')}</ul></div></section>
   <section class="p p-sign" data-l="Assinatura"><span class="sg-ar rv">${svgArrow('url(#csg)')}</span><p class="t-d">${words(k.a, .05, .04)}</p><button type="button" class="btn btn-g cv-cta rv" style="--d:.45s">Fale com a FMA<img src="assets/contatoArrow.svg" width="15" height="15" alt=""></button></section>
