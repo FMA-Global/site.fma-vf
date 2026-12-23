@@ -235,7 +235,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 @media (max-width:379px){
   .hd-in{padding:14px 16px}
   .logo{width:163px;height:9px}.logo svg{transform:scale(.45)}
-  .nav{gap:12px}.cta .roll{display:none}.cta{gap:0;padding:8px 11px}
+  .nav{gap:12px}.hd .cta .roll{display:none}.hd .cta{gap:0;padding:8px 11px}
 }
 /* tablet / notebook estreito */
 @media (min-width:768px) and (max-width:1100px){
@@ -300,6 +300,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   <div class="mnu-ct">
     <p><small>Chega de improviso.</small><b>Fale com a FMA.</b></p>
     <a class="btn mnu-btn" href="#contato">Entre em contato</a>
+    <a class="btn mnu-btn mnu-wa" data-wa>WhatsApp</a>
   </div>
 </div>
 <style>
@@ -339,6 +340,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   .mnu-ct{flex-direction:column;align-items:flex-start;padding:22px 24px}
   .mnu .mnu-btn{align-self:stretch}
 }
+/* no celular o ícone do WhatsApp não cabe na barra: ele vai para o menu */
+.mnu .mnu-wa{display:none}
+@media (max-width:479px){.mnu .mnu-wa{display:flex;margin-top:-6px;background:none;color:var(--fg);border-color:var(--line);box-shadow:inset 0 0 0 1px rgba(196,146,92,.55)}}
 @media (prefers-reduced-motion:reduce){.mnu-box,.mnu-ct,.mnu-ls li,.mnu-ls .mnu-ar{transition:none !important}}
 </style>
 <script>
@@ -760,6 +764,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   .jm{flex-direction:column;gap:10px;height:auto;margin-top:28px}
   .jr{display:flex;gap:10px}
   .jr .im[style*="--ar"]{margin-top:0;min-width:0;width:auto}
+  .jr .im[style*="--ar"]:only-child{flex:1 1 0 !important}   /* foto sozinha na linha ocupa a largura toda */
+  .p-viv>.im+.col{margin-top:32px}                            /* respiro entre a foto e o rótulo "Viver" */
+  .csview .t-d .cg{white-space:normal}                        /* título comprido quebra a linha em vez de sair da tela */
 }
 /* tela cheia em mosaico (capa/respiro sem mídia que encaixe sozinha) */
 .fmos{display:flex;gap:4px;background:#000}
@@ -808,6 +815,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   .cv-track .p-sign{min-height:100svh;display:flex !important}
   .cv-ui{display:none}
 }
+
+/* celular bem estreito: títulos menores para nenhuma palavra passar da borda */
+@media (max-width:359px){.csview{--fs-d:34px;--fs-t:26px}}
 
 /* mobile */
 @media (max-width:767px){
@@ -1231,8 +1241,8 @@ p,li,figcaption,small,.cs-desc,.cv-txt{text-wrap:pretty}
   </div>
 </footer>
 <script>
-/* WhatsApp da FMA: PENDENTE, colocar o número (só dígitos, com 55 + DDD) em WA_NUM; sem número, os botões aparecem mas não abrem nada */
-const WA_NUM = '', WA_MSG = '';
+/* WhatsApp da FMA: só dígitos, com 55 + DDD */
+const WA_NUM = '5519991042868', WA_MSG = '';
 document.querySelectorAll('[data-wa]').forEach(a => { if (WA_NUM){ a.href = 'https://wa.me/' + WA_NUM + (WA_MSG ? '?text=' + encodeURIComponent(WA_MSG) : ''); a.target = '_blank'; a.rel = 'noopener'; } else { a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); } });
 document.querySelectorAll('.ft-up:not([data-priv]), .ft-logo, .ft-col a[href="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (window.__lenis) window.__lenis.scrollTo(0, { duration:1.6 }); else scrollTo({ top:0, behavior:'smooth' }); }));
 document.querySelectorAll('.ft-col a[href^="#"]:not([href="#"])').forEach(a => a.addEventListener('click', e => { const t = document.querySelector(a.getAttribute('href')); if (!t) return; e.preventDefault(); if (window.__lenis) window.__lenis.scrollTo(t, { duration:1.6 }); else t.scrollIntoView({ behavior:'smooth' }); }));
@@ -1525,7 +1535,8 @@ function setNav(state, bg){
   if (state === 'gold') wentGold = true;
   if (state === 'white' && wentGold) state = 'gold';
   const k = state + bg; if (k === navKey) return; navKey = k;
-  const back = bg ? (state === 'black' ? { '--nbg':'rgba(255,255,255,.4)', '--nb':'6px' } : { '--nbg':'rgba(0,0,0,.24)', '--nb':'6px' }) : { '--nbg':'rgba(0,0,0,0)', '--nb':'0px' };
+  const cel = innerWidth < 768;   // celular: o texto passa logo atrás da barra; fundo mais cheio para o logo continuar legível
+  const back = bg ? (state === 'black' ? { '--nbg':cel ? 'rgba(254,248,243,.9)' : 'rgba(255,255,255,.4)', '--nb':'6px' } : { '--nbg':cel ? 'rgba(0,0,0,.6)' : 'rgba(0,0,0,.24)', '--nb':'6px' }) : { '--nbg':'rgba(0,0,0,0)', '--nb':'0px' };
   gsap.to(hd, { ...NAV[state], ...back, duration:.35, ease:'power2.out', overwrite:true });
 }
 function navUpdate(){
@@ -3876,7 +3887,7 @@ import('./assets/three.module.min.js').then(mod => {
   seta3d.canvas.style.transform = `translate(-50%, -50%) scale(${40/(LADO_3D*FRACAO_SETA)})`; setaEl.appendChild(seta3d.canvas);
 }).catch(() => {});
 // No toque não há cursor: a seta fica numa "doca" no pé da tela e voa até o encaixe tocado.
-const doca = () => ({ x:innerWidth/2, y:innerHeight - 170 });
+const doca = () => ({ x:innerWidth/2, y:innerHeight - (innerHeight <= 480 ? 90 : 170) });
 const mouse = TOQUE ? { ...doca(), visto:true } : { x:innerWidth/2, y:innerHeight*.78, visto:false };
 const pos = { x:mouse.x, y:mouse.y, s:110/40 };
 let travado = false, rodando = true;
@@ -4158,6 +4169,13 @@ if (!RM && window.ScrollTrigger){
 /* abertura em telas baixas: seta e frase mais altas, longe da peça dourada */
 @media (max-height:700px){.ativ-centro{gap:44px;transform:translateY(-84px)}}
 @media (max-height:600px){.ativ-centro{gap:34px;transform:translateY(-110px)}.ativ-lema p{font-size:11px;letter-spacing:1.8px}}
+/* celular deitado: entrada inteira na tela e menu com rolagem */
+@media (max-height:480px){
+  .ativ-centro{gap:20px;transform:translateY(-75px)}.ativ-carregando{bottom:12px}
+  .ativ-dica{left:calc(50% + 90px);bottom:84px;transform:none}
+  .mnu.open{max-height:calc(100svh - 16px);overflow-y:auto;overscroll-behavior:contain}
+  .mnu-ls a{padding:6px 12px}
+}
 /* etiquetas pequenas: mínimo de 11px */
 .cl-tag,.ci-pk,.rolar,.cv-logo::before,.cv-ui .bar button::after{font-size:11px}
 
