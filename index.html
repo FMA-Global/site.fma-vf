@@ -173,6 +173,7 @@ html.cursor-seta #cursor{opacity:1}
 #cursor .cursor-seta svg{width:100%;height:100%;display:block}
 #cursor .cursor-seta.em-3d{position:relative;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 #cursor .seta-3d-canvas{position:absolute;left:50%;top:50%;width:330px;height:330px;pointer-events:none}
+.modo-toque #ativacao{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .modo-toque #ativ-slot{cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (max-width:767px){.ativ-lema p{font-size:12px;letter-spacing:2px}.ativ-carregando{bottom:32px;width:calc(100% - 48px)}}
 </style>
@@ -197,7 +198,7 @@ html.cursor-seta #cursor{opacity:1}
     </div>
     <div class="ativ-frase ativ-lema"><p>Somos a peça que faltava</p><span class="ativ-traco"></span></div>
   </div>
-  <p class="ativ-dica">Toque no encaixe</p>
+  <p class="ativ-dica">Arraste a seta até o encaixe</p>
   <div class="ativ-carregando"><span></span><i class="ouro"></i></div>
 </div>
 <div id="cursor" aria-hidden="true"><div class="cursor-seta"></div></div>
@@ -3886,11 +3887,35 @@ import('./assets/three.module.min.js').then(mod => {
   setaEl.classList.add('em-3d'); seta3d.canvas.className = 'seta-3d-canvas';
   seta3d.canvas.style.transform = `translate(-50%, -50%) scale(${40/(LADO_3D*FRACAO_SETA)})`; setaEl.appendChild(seta3d.canvas);
 }).catch(() => {});
-// No toque não há cursor: a seta fica numa "doca" no pé da tela e voa até o encaixe tocado.
+// No toque não há cursor: a seta fica numa "doca" no pé da tela. Dá para arrastá-la com o dedo até o encaixe;
+// tocar na seta ou no encaixe também funciona (ela voa sozinha).
 const doca = () => ({ x:innerWidth/2, y:innerHeight - (innerHeight <= 480 ? 90 : 170) });
 const mouse = TOQUE ? { ...doca(), visto:true } : { x:innerWidth/2, y:innerHeight*.78, visto:false };
 const pos = { x:mouse.x, y:mouse.y, s:110/40 };
 let travado = false, rodando = true;
+const arrasto = { id:null, dx:0, dy:0, x0:0, y0:0, andou:false };
+if (TOQUE){
+  ativ.addEventListener('pointerdown', e => {
+    if (travado || ativado || arrasto.id !== null || Math.hypot(e.clientX - pos.x, e.clientY - pos.y) > 85) return;
+    Object.assign(arrasto, { id:e.pointerId, dx:pos.x - e.clientX, dy:pos.y - e.clientY, x0:e.clientX, y0:e.clientY, andou:false });
+    mouse.x = pos.x; mouse.y = pos.y;
+    try { ativ.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  ativ.addEventListener('pointermove', e => {
+    if (e.pointerId !== arrasto.id) return;
+    if (!arrasto.andou && Math.hypot(e.clientX - arrasto.x0, e.clientY - arrasto.y0) > 8){ arrasto.andou = true; gsap.to('.ativ-dica', { opacity:0, duration:.2, overwrite:true }); }
+    mouse.x = e.clientX + arrasto.dx; mouse.y = e.clientY + arrasto.dy;
+  });
+  const soltar = e => {
+    if (e.pointerId !== arrasto.id) return;
+    arrasto.id = null;
+    if (travado || ativado) return;
+    const c = centro(), perto = Math.hypot(c.x - mouse.x, c.y - mouse.y) < 100;
+    if (e.type === 'pointerup' && (!arrasto.andou || perto)) encaixar();   // toque simples na seta, ou solta perto: encaixa
+    else gsap.to('.ativ-dica', { opacity:.6, duration:.5, delay:.4, overwrite:true });   // solta longe: volta para a doca
+  };
+  ativ.addEventListener('pointerup', soltar); ativ.addEventListener('pointercancel', soltar);
+}
 addEventListener('pointermove', e => { if (TOQUE) return; mouse.x = e.clientX; mouse.y = e.clientY; if (!mouse.visto){ mouse.visto = true; pos.x = mouse.x; pos.y = mouse.y; } }, { passive:true });
 const centro = () => { const r = slot.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; };
 const ALVO = { raio:260, raioEncaixe:30, ima:{ forca:.7, curva:2.4, peso:.2 } };
@@ -3904,7 +3929,7 @@ function encaixar(){
   travado = true;
   const c = centro();
   const tl = gsap.timeline();
-  if (TOQUE) tl.to(pos, { x:c.x, duration:.6, ease:'power3.inOut' }, 0).to(pos, { y:c.y, duration:.6, ease:'power2.inOut' }, 0);
+  if (TOQUE && Math.hypot(c.x - pos.x, c.y - pos.y) > 130) tl.to(pos, { x:c.x, duration:.6, ease:'power3.inOut' }, 0).to(pos, { y:c.y, duration:.6, ease:'power2.inOut' }, 0);
   else tl.to(pos, { x:c.x, y:c.y, duration:.3, ease:EASE_OUT });
   tl.add(aoEncaixar);
 }
@@ -3915,15 +3940,16 @@ function frame(t){
   if (!rodando) return;
   const dt = Math.min(64, t - tQuadro); tQuadro = t;
   const k = 1 - Math.pow(1 - .3, dt/16.67);
-  if (TOQUE && !travado){ const d = doca(); mouse.x = d.x; mouse.y = d.y; }
+  if (TOQUE && !travado && arrasto.id === null){   // parada na doca, com um impulso leve para cima de tempos em tempos: convida a arrastar
+    const d = doca(), c = (t % 2800)/700; mouse.x = d.x; mouse.y = d.y - (RM || c > 1 ? 0 : Math.sin(c*Math.PI)*16); }
   let tx = mouse.x, ty = mouse.y;
   if (!travado){
     atracao = null;
     const c = centro(), dist = Math.hypot(c.x - mouse.x, c.y - mouse.y);
-    let kSeg = k;
-    if (!TOQUE && !ativado && mouse.visto && dist < ALVO.raio){
+    let kSeg = arrasto.id !== null ? 1 - Math.pow(.45, dt/16.67) : k;   // no dedo, a seta acompanha mais de perto
+    if ((!TOQUE || (arrasto.id !== null && arrasto.andou)) && !ativado && mouse.visto && dist < ALVO.raio){
       const u = 1 - dist/ALVO.raio, { forca, curva, peso } = ALVO.ima, puxa = forca*Math.pow(u, curva);
-      kSeg = k*(1 - peso*puxa);
+      kSeg *= 1 - peso*puxa;
       const dx = c.x - pos.x, dy = c.y - pos.y, d = Math.hypot(dx, dy) || 1;
       atracao = { dx:dx/d, dy:dy/d, f:Math.pow(u, curva) };
       aoProximidade(u);
@@ -3946,7 +3972,7 @@ function frame(t){
 requestAnimationFrame(frame);
 
 /* ---------- poeira dourada: sugada da seta para o centro do encaixe ---------- */
-if (!RM && !TOQUE){
+if (!RM){
   const cv = document.createElement('canvas'); cv.className = 'ativ-poeira'; cv.setAttribute('aria-hidden', 'true'); ativ.appendChild(cv);
   const ctx = cv.getContext('2d');
   const dim = () => { const r = devicePixelRatio || 1; cv.width = innerWidth*r; cv.height = innerHeight*r; ctx.setTransform(r, 0, 0, r, 0, 0); };
