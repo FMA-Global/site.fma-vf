@@ -400,7 +400,7 @@ As regras mais violadas na prática:
 
 ## 11. Pendências conhecidas
 
-1. Envio real do formulário de contato.
+1. Formulário: envia por `api/contato.mjs` (Resend). Precisa da variável `RESEND_API_KEY` na Vercel; destinatários ficam no topo do arquivo.
 2. INFINOX ES aparece com "Projetos 00 · entram aqui em breve" porque ainda não há cases ligados a esse cliente.
 3. Capas no mobile de alguns mini cases (Psicologia, Bem-vindo, Duas pessoas) usam a capa inteira porque não há material vertical. Um corte vertical da equipe resolve.
 4. **Golf no desktop:** a capa é uma foto vertical cortada para horizontal, então o balão aparece ampliado. Uma versão horizontal da foto fica melhor.

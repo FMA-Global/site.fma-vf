@@ -3,8 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FMA Site</title>
-<meta name="claude:search" content="Protótipo animado do banner principal do site da FMA, Financial Markets Agency. Uma frase gigante passa em carrossel infinito sobre um horizonte laranja; ao rolar, ela desacelera, se dobra em três linhas e pousa sobre uma linha dourada, até a luz amanhecer em creme e a seta da marca abrir a próxima seção. Visual escuro e cinematográfico, tipografia grande, scroll suave.">
+<title>FMA · Agência de marketing do mercado financeiro</title>
+<meta name="description" content="Não somos uma agência que atende o mercado financeiro. Somos uma agência feita para ele. Estratégia, conteúdo e eventos para marcas do setor.">
+<link rel="canonical" href="https://fma-global.com/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FMA · Financial Markets Agency">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://fma-global.com/">
+<meta property="og:title" content="FMA · Agência de marketing do mercado financeiro">
+<meta property="og:description" content="Não somos uma agência que atende o mercado financeiro. Somos uma agência feita para ele. Estratégia, conteúdo e eventos para marcas do setor.">
+<meta property="og:image" content="https://fma-global.com/img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Não somos uma agência que atende o mercado financeiro. Somos uma agência feita para ele.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"FMA · Financial Markets Agency","url":"https://fma-global.com/","logo":"https://fma-global.com/img/apple-touch-icon.png","description":"Não somos uma agência que atende o mercado financeiro. Somos uma agência feita para ele. Estratégia, conteúdo e eventos para marcas do setor."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=Sora:wght@300;400;600&display=swap">
@@ -1080,7 +1097,11 @@ p,li,figcaption,small,.cs-desc,.cv-txt{text-wrap:pretty}
 .ctm-tags li{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 10px;border:1px solid rgba(254,248,243,.18);border-radius:10px 10px 0 10px;font:300 13px/1 var(--sora)}
 .ctm-tags .ct-ar{width:12px;height:12px}
 .ctm-f{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;margin-top:28px}
-.ctm-f[hidden],.ctm-ok[hidden]{display:none}
+.ctm-f[hidden],.ctm-ok[hidden],.ctm-err[hidden]{display:none}
+.ctm-f .ctm-hp{position:absolute;left:-9999px;width:1px;height:1px;padding:0;opacity:0}
+.ctm-err{grid-column:1/-1;margin:0;font:300 14px/1.5 var(--sora);color:var(--gold)}
+.ctm-err a,.ctm-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.ctm-send[disabled]{opacity:.55;cursor:default}
 .ctm-f label{display:flex;flex-direction:column;gap:8px;font:400 11px/1 var(--sora);letter-spacing:.14em;text-transform:uppercase;color:rgba(254,248,243,.55)}
 .ctm-f .full{grid-column:1/-1}
 .ctm-f input,.ctm-f textarea{width:100%;padding:8px 0 10px;border:0;border-bottom:1px solid rgba(254,248,243,.25);border-radius:0;background:none;color:var(--cream);font:300 16px/1.4 var(--sora);letter-spacing:0;text-transform:none;outline:none;resize:none}
@@ -1088,7 +1109,7 @@ p,li,figcaption,small,.cs-desc,.cv-txt{text-wrap:pretty}
 .ctm-send{grid-column:1/-1;justify-self:start;margin-top:8px;--pbg:#FEF8F3;--pfg:#000;cursor:pointer;font:400 14px/1 var(--disp)}
 .ctm-ok{margin-top:18px}
 .ctm-ok p{margin:0;font:300 16px/1.55 var(--sora);color:rgba(254,248,243,.75)}
-.ctm-note{margin:24px 0 0;font:300 11px/1.4 var(--sora);color:rgba(254,248,243,.35)}
+.ctm-note{margin:24px 0 0;font:300 11px/1.4 var(--sora);color:rgba(254,248,243,.6)}
 @media (max-width:767px){.ctm-box{padding:40px 22px 24px}.ctm-f{grid-template-columns:1fr}}
 .ctm-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media (max-height:560px){.ctm{place-items:start center;padding:12px 0}.ctm-box{max-height:calc(100svh - 24px);padding:30px 24px 20px}.ctm-h{margin-top:8px}}
@@ -1145,10 +1166,12 @@ p,li,figcaption,small,.cs-desc,.cv-txt{text-wrap:pretty}
       <label class="full">Empresa<input name="empresa" autocomplete="organization"></label>
       <label class="full">Conte um pouco<textarea name="mensagem" rows="3"></textarea></label>
       <input type="hidden" name="servicos">
+      <input class="ctm-hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="ctm-err" role="alert" hidden></p>
       <button class="cta ctm-send" type="submit"><span>Enviar</span><img src="assets/contatoArrow.svg" width="12" height="12" alt=""></button>
     </form>
     <div class="ctm-ok" hidden><p class="ctm-h" style="margin-bottom:12px">Peça recebida.</p><p>A FMA volta com um plano, com metas e com prazo.</p></div>
-    <p class="ctm-note">Protótipo: o formulário ainda não envia nada.</p>
+    <p class="ctm-note">Usamos seus dados só para responder a este contato. Veja a <a href="/politica-de-privacidade">Política de Privacidade</a>.</p>
   </div>
 </div>
 
@@ -1197,6 +1220,7 @@ p,li,figcaption,small,.cs-desc,.cv-txt{text-wrap:pretty}
     </div>
     <div class="ft-bot">
       <span>© 2026 FMA · Financial Markets Agency</span>
+      <a class="ft-up" href="/politica-de-privacidade" data-priv>Política de Privacidade</a>
       <a class="ft-up" href="#">Voltar ao topo <span aria-hidden="true">↑</span></a>
     </div>
   </div>
@@ -1205,7 +1229,7 @@ p,li,figcaption,small,.cs-desc,.cv-txt{text-wrap:pretty}
 /* WhatsApp da FMA: PENDENTE, colocar o número (só dígitos, com 55 + DDD) em WA_NUM; sem número, os botões aparecem mas não abrem nada */
 const WA_NUM = '', WA_MSG = '';
 document.querySelectorAll('[data-wa]').forEach(a => { if (WA_NUM){ a.href = 'https://wa.me/' + WA_NUM + (WA_MSG ? '?text=' + encodeURIComponent(WA_MSG) : ''); a.target = '_blank'; a.rel = 'noopener'; } else { a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); } });
-document.querySelectorAll('.ft-up, .ft-logo, .ft-col a[href="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (window.__lenis) window.__lenis.scrollTo(0, { duration:1.6 }); else scrollTo({ top:0, behavior:'smooth' }); }));
+document.querySelectorAll('.ft-up:not([data-priv]), .ft-logo, .ft-col a[href="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (window.__lenis) window.__lenis.scrollTo(0, { duration:1.6 }); else scrollTo({ top:0, behavior:'smooth' }); }));
 document.querySelectorAll('.ft-col a[href^="#"]:not([href="#"])').forEach(a => a.addEventListener('click', e => { const t = document.querySelector(a.getAttribute('href')); if (!t) return; e.preventDefault(); if (window.__lenis) window.__lenis.scrollTo(t, { duration:1.6 }); else t.scrollIntoView({ behavior:'smooth' }); }));
 </script>
 
@@ -3530,7 +3554,7 @@ function openModal(arr){
   tagsEl.innerHTML = arr.map(n => `<li><i class="ct-ar">${AR}</i>${n}</li>`).join('');
   $('#ctm-h').textContent = arr.length ? 'As peças que faltam para a sua marca' : 'Vamos construir a sua próxima peça';
   form.elements.servicos.value = arr.join(', ');
-  form.hidden = false; okEl.hidden = true;
+  form.hidden = false; okEl.hidden = true; $('.ctm-err').hidden = true;
   md.classList.add('open'); md.setAttribute('aria-hidden', 'false');
   if (window.__lenis) window.__lenis.stop();
   if (RM) gsap.set(['.ctm-bg', box], { opacity:1 });
@@ -3551,8 +3575,18 @@ function closeModal(){
 $('.ctm-x').addEventListener('click', closeModal);
 $('.ctm-bg').addEventListener('click', closeModal);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-form.addEventListener('submit', e => {
-  e.preventDefault(); if (!form.reportValidity()) return;
+const errEl = $('.ctm-err'), sendBt = $('.ctm-send'), sendTx = $('.ctm-send span'); let sending = false;
+form.addEventListener('submit', async e => {
+  e.preventDefault(); if (sending || !form.reportValidity()) return;
+  sending = true; errEl.hidden = true; sendBt.disabled = true; sendTx.textContent = 'Enviando…';
+  const back = () => { sending = false; sendBt.disabled = false; sendTx.textContent = 'Enviar'; };
+  try {
+    const r = await fetch('/api/contato', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(Object.fromEntries(new FormData(form))) });
+    if (!r.ok) throw new Error('contato ' + r.status);
+  } catch (err) {
+    back(); errEl.innerHTML = 'Não conseguimos enviar agora. Tente de novo em instantes ou escreva para <a href="mailto:contato@fma-global.com">contato@fma-global.com</a>.'; errEl.hidden = false; return;
+  }
+  back(); form.reset();
   form.hidden = true; okEl.hidden = false;
   if (!RM) gsap.fromTo(okEl, { opacity:0, y:12 }, { opacity:1, y:0, duration:.6, ease:'expo.out' });
 });
@@ -4024,15 +4058,15 @@ if (HOVER && !RM){
 /* conteúdo em camadas: cabeçalhos das seções rolam um pouco mais devagar que o resto,
    e no CTA o título, o texto e os serviços ficam em profundidades diferentes */
 if (!RM && window.ScrollTrigger){
-  const layer = (sel, from, to, trig) => { const e = q(sel); if (!e) return;
-    gsap.fromTo(e, { y:from }, { y:to, ease:'none', scrollTrigger:{ trigger:trig ? q(trig) : e, start:'top bottom', end:'bottom top', scrub:.6 } }); };
+  const layer = (sel, from, to, trig, end = 'bottom top') => { const e = q(sel); if (!e) return;
+    gsap.fromTo(e, { y:from }, { y:to, ease:'none', scrollTrigger:{ trigger:trig ? q(trig) : e, start:'top bottom', end, scrub:.6 } }); };
   layer('.cl-head', 50, -30, '#clientes');
   layer('.cl-track', 24, -24, '#clientes');
   layer('.pq-head', 60, -40, '#numeros');
   layer('.pq-row', 20, -20, '#numeros');
   layer('.ct-title', 60, -40, '#cta');
   layer('.ct-chips', 20, -10, '#cta');
-  layer('.ft-top', 60, 0, '#rodape');
+  layer('.ft-top', 60, 0, '#rodape', 'bottom bottom'); // o rodapé é o fim da página: a camada precisa terminar ali
   // a página respira junto: depois de montada, recalcula as posições
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => ScrollTrigger.refresh(), 300));
 }
