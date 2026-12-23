@@ -3,6 +3,13 @@
 Revisadas em 17/12/2026. Valem para todas as imagens e vídeos do site.
 As internas são **apresentações**: precisam ser bonitas e inspiradoras, não um modelo fixo de caixas de imagem. O layout se adapta ao material, seja horizontal, vertical ou quadrado.
 
+## Fotos aprovadas no Drive (regra de 23/12/2026, vale por cima das demais)
+
+- A fonte é a pasta do case no Drive, em *11. Site › Inventário*. A capa é a `00. Capa` e as fotos seguem a numeração. O que está na subpasta `Nao` foi reprovado.
+- Case com pasta no Drive mostra **só** essas fotos, todas elas, inclusive nos cases de pessoa falando. Número que falta fica sem imagem: não entra quadro de vídeo nem arte de outra pasta. O vídeo em loop e o player continuam.
+- Capa com texto na arte leva `capaTexto:true` e aparece inteira, com o título fora dela.
+- Exceção pedida pela FMA: a Stock Car mantém o quadro `stock-38.5` na posição 03.
+
 ## Proibido, em qualquer situação
 
 - **Moldura ou fundo desfocado** para uma imagem que não cabe no espaço.
