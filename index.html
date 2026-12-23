@@ -883,6 +883,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .gl-note{max-width:1152px;margin:34px auto 24px;padding:0 24px;font:300 11px/1 var(--sora);letter-spacing:.06em;color:rgba(254,248,243,.35)}
 /* saída: o mural fica parado e se afasta enquanto os serviços sobem por cima como uma folha */
 .go-space{height:100vh;height:100svh}
+/* toque: sem máscara nem véu de hover (custam caro a cada quadro); as bordas escurecem com um degradê por cima */
+@media (hover:none){
+  .gl-scene{-webkit-mask-image:none;mask-image:none}
+  .gl-scene::before,.gl-scene::after{content:"";position:absolute;top:0;bottom:0;z-index:2;width:var(--fd);pointer-events:none;background:linear-gradient(90deg,#000,transparent)}
+  .gl-scene::before{left:0}.gl-scene::after{right:0;transform:scaleX(-1)}
+  .gl-card::after{display:none}
+  .gl-card,.gl-card img{transition:none}
+}
 @media (max-width:767px){
   .gl{padding:16px 0 0}
   .gl-wall{gap:14px}.gl-row{gap:10px}
@@ -2767,8 +2775,10 @@ const glLoad = () => { if (glLoaded) return; glLoaded = true; GL.forEach(it => {
 let glPT = 0;
 function glSync(on){ const now = performance.now(); if (on && now - glPT < 200) return; glPT = now;
   const need = new Set(); if (on) glVis.forEach(cv => cv._it && need.add(cv._it));
+  if (!HOVER && need.size > 4){ const l = [...need].sort((a, b) => a.vid.paused - b.vid.paused); need.clear(); l.slice(0, 4).forEach(x => need.add(x)); } // celular: até 4 vídeos por vez
   GL.forEach(it => { const v = it.vid; if (!v || !v.src) return; if (need.has(it)){ if (v.paused){ const pr = v.play(); pr && pr.catch(() => {}); } } else if (!v.paused) v.pause(); }); }
 function glDraw(){
+  if (!HOVER && Math.abs(vel) > .6) return; // celular: durante a rolagem os vídeos seguram o quadro, a prioridade é o dedo
   glVis.forEach(cv => { const it = cv._it, v = it && it.vid; if (!v || v.readyState < 2) return;
     const tt = v.currentTime; if (cv._t === tt) return; cv._t = tt; // só redesenha quando o vídeo tem quadro novo
     const W = cv.width, H = cv.height, s = Math.max(W/v.videoWidth, H/v.videoHeight), w = v.videoWidth*s, h = v.videoHeight*s;
@@ -2789,8 +2799,11 @@ function grade(src, hue, asp){
 }
 Promise.all(GL.map((it, i) => (it.real ? Promise.resolve(it.img) : grade(it.img, HUE[i], it.a)).then(u => { it.img = u; it.tone = null; }))).then(() => {
   if (typeof refreshGoImgs === 'function') refreshGoImgs();
-  all.forEach(c => { const img = c.el.querySelector('img'); img.addEventListener('load', () => { c.it.tone = toneOf(img); c.el.style.setProperty('--tone', `rgb(${c.it.tone.map(Math.round).join(',')})`); }, { once:true }); img.src = c.it.img; });
+  all.forEach(c => { const img = c.el.querySelector('img'); if (HOVER) img.addEventListener('load', () => { c.it.tone = toneOf(img); c.el.style.setProperty('--tone', `rgb(${c.it.tone.map(Math.round).join(',')})`); }, { once:true }); img.src = c.it.img; });
 });
+/* CELULAR: a barra de endereço some e volta durante a rolagem e muda innerHeight. Aqui a altura fica fixa até a largura mudar,
+   senão a galeria inteira seria remontada (e daria um tranco) no meio do gesto. */
+let glVH = innerHeight;
 let rows = [], all = [], revealed = false;
 const GL_WALL_MIN = .86, GL_ROW_MIN = () => innerWidth < 768 ? .7 : .62;
 const CFG = () => innerWidth < 768
@@ -2821,7 +2834,7 @@ function build(){
        dentro da faixa: os projetos dela estão sempre visíveis, sem depender do deslize.
      · A altura dos cards é a maior que ainda permite isso.
      · Depois, mais faixas com os projetos embaralhados de novo, repetindo, para dar profundidade e um scroll longo. */
-  const tpl = CFG(), mob = innerWidth < 768, gap = mob ? 10 : 14, rowGap = mob ? 14 : 20, vw = innerWidth, vh = innerHeight;
+  const tpl = CFG(), mob = innerWidth < 768, gap = mob ? 10 : 14, rowGap = mob ? 14 : 20, vw = innerWidth, vh = glVH;
   const sMin = GL_ROW_MIN(), sMax = mob ? 1.06 : 1.08, cap = vw/sMax*.94, top0 = mob ? 50 : 60;
   const scaleAt = cy => { const k = clamp(1 - cy/vh), e = k*k*(3 - 2*k); return lerp(sMin, sMax, e); };
   const sumA = GL.reduce((t, it) => t + it.a, 0), n = GL.length, content = hh => hh*sumA + n*gap;
@@ -2848,19 +2861,19 @@ function build(){
     const row = document.createElement('div'); row.className = 'gl-row'; wall.appendChild(row);
     // repete o grupo dentro da faixa o suficiente para cobrir a tela no menor tamanho (mural entrando)
     const order = groups[ri].list, gw = groups[ri].w, reps = Math.max(2, Math.ceil(vw/(sMin*GL_WALL_MIN)/gw) + 1);
-    groups[ri].span = gw; const seq = Array.from({ length:reps*2 }, () => order).flat();
+    groups[ri].span = gw; const seq = Array.from({ length:HOVER ? reps*2 : reps }, () => order).flat();
     seq.forEach(it => {
       const f = document.createElement('figure'); f.className = 'gl-card';
       f.style.width = (cf.h*it.a).toFixed(2) + 'px'; f.style.height = cf.h.toFixed(2) + 'px';
-      f.innerHTML = `<img loading="lazy" decoding="async" src="${it.img}" alt="" draggable="false" style="object-position:${it.p}">${it.vid ? '<canvas class="gl-v"></canvas>' : ''}<figcaption><span class="gl-tag"><i></i>${it.c}</span><b class="gl-t">${it.t.split(' ').map((w, k) => `<span class="w"><span style="--i:${k}">${w}</span></span>`).join(' ')}</b></figcaption>`;
+      f.innerHTML = `<img loading="lazy" decoding="async" src="${it.img}" alt="" draggable="false" style="object-position:${it.p}">${it.vid ? '<canvas class="gl-v"></canvas>' : ''}${HOVER ? `<figcaption><span class="gl-tag"><i></i>${it.c}</span><b class="gl-t">${it.t.split(' ').map((w, k) => `<span class="w"><span style="--i:${k}">${w}</span></span>`).join(' ')}</b></figcaption>` : ''}`; // a legenda só existe no hover
       row.appendChild(f);
       const cvs = f.querySelector('.gl-v');
       if (cvs){ const d = Math.min(1.5, devicePixelRatio || 1); cvs.width = Math.round(cf.h*it.a*1.1*d); cvs.height = Math.round(cf.h*1.1*d); cvs._g = cvs.getContext('2d'); cvs._it = it; glIO.observe(cvs); }
       const img = f.querySelector('img');
       const setTone = () => { if (!it.tone) it.tone = toneOf(img); f.style.setProperty('--tone', `rgb(${it.tone.map(Math.round).join(',')})`); };
-      img.complete && img.naturalWidth ? setTone() : img.addEventListener('load', setTone, { once:true });
-      f.addEventListener('pointerenter', () => { window.__preCase && window.__preCase(MI[it.i]); }, { once:true });
-      f.addEventListener('pointerdown', () => { window.__preCase && window.__preCase(MI[it.i]); }, { once:true });
+      if (HOVER) img.complete && img.naturalWidth ? setTone() : img.addEventListener('load', setTone, { once:true });
+      if (HOVER) f.addEventListener('pointerenter', () => { window.__preCase && window.__preCase(MI[it.i]); }, { once:true });
+      if (HOVER) f.addEventListener('pointerdown', () => { window.__preCase && window.__preCase(MI[it.i]); }, { once:true }); // no toque, encostar para rolar não pode baixar o case: ele carrega ao abrir
       f.addEventListener('pointerenter', () => { if (!HOVER) return; all.forEach(c => c.el.classList.remove('on')); f.classList.add('on'); });
       f.addEventListener('pointerleave', () => { f.classList.remove('on'); });
       if (window.__hasCase && window.__hasCase(it.i)){ f.style.cursor = 'pointer'; f.addEventListener('click', e => { window.__openCase && window.__openCase(it.i, e.clientX, e.clientY); }); } else f.classList.add('gl-soon');
@@ -2872,7 +2885,7 @@ function build(){
   measure();
 }
 function measure(){ /* a metade do loop é exatamente a largura do grupo da faixa */
-  rows.forEach(r => { r.w = r.span*2; });
+  rows.forEach(r => { r.w = r.span*2; r.top = r.el.offsetTop; });
 }
 wall.addEventListener('pointerleave', () => { all.forEach(c => c.el.classList.remove('on')); });
 
@@ -2883,7 +2896,7 @@ let vis = false, last = performance.now(), vel = 0;
 new IntersectionObserver(es => { vis = es[0].isIntersecting; }, { rootMargin:'200px' }).observe(sec);
 function render(){
   const now = performance.now(), dt = Math.min(.05, (now - last)/1000); last = now;
-  const vw = innerWidth, vh = innerHeight, mob = vw < 768, range = mob ? 300 : 620;
+  const vw = innerWidth, vh = glVH, mob = vw < 768, range = mob ? 300 : 620;
   const lv = window.__lenis ? window.__lenis.velocity || 0 : 0;
   vel += (clamp(lv, -80, 80) - vel)*.12;
   // entrada: o mural começa de longe (pequeno e inclinado para trás) e se aproxima até ocupar a tela
@@ -2899,8 +2912,10 @@ function render(){
     if (!RM) r.drift += r.cf.dir*(14 + Math.abs(vel)*(mob ? 4 : 7))*r.cf.sp*dt;
     let x = -(half/2) + (r.cf.sh - .35)*vw*.6 + (P.p - .5)*range*r.cf.dir*r.cf.sp*(RM ? 0 : 1) + r.drift;
     x = x % half; if (x > 0) x -= half;
+    x -= (vw/(GL_ROW_MIN()*GL_WALL_MIN) - vw)/2; // o loop começa já fora da borda esquerda
     // cresce conforme sobe: pequena embaixo, maior no alto da tela
-    const cy = wy + r.el.offsetTop + r.cf.h/2, k = clamp(1 - cy/vh), e = k*k*(3 - 2*k);
+    const cy = wy + r.top + r.cf.h/2; if (cy < -r.cf.h*1.5 || cy > innerHeight + r.cf.h*1.5) return; // fora da tela: não mexe
+    const k = clamp(1 - cy/vh), e = k*k*(3 - 2*k);
     const s = RM ? 1 : lerp(GL_ROW_MIN(), mob ? 1.06 : 1.08, e);
     const sk = RM ? 0 : clamp(vel*.06, -4, 4)*r.cf.dir;
     r.el.style.transformOrigin = `${(vw/2 - x).toFixed(1)}px 50%`;
@@ -2913,7 +2928,7 @@ gsap.ticker.add(() => { if (vis !== glOn){ glOn = vis; if (!vis) glSync(false); 
 build(); render();
 let glW = innerWidth, glT = 0;
 let glH = innerHeight;
-addEventListener('resize', () => { clearTimeout(glT); glT = setTimeout(() => { if (innerWidth !== glW || Math.abs(innerHeight - glH) > 60){ glW = innerWidth; glH = innerHeight; build(); } else measure(); render(); }, 150); });
+addEventListener('resize', () => { clearTimeout(glT); glT = setTimeout(() => { if (innerWidth !== glW || (HOVER && Math.abs(innerHeight - glH) > 60)){ glW = innerWidth; glH = glVH = innerHeight; build(); stick(); } else if (!HOVER) return; else measure(); render(); }, 150); });
 
 ScrollTrigger.create({ trigger:sec, start:'top bottom', end:'bottom top', onUpdate:s => { P.p = s.progress; } });
 
@@ -2921,7 +2936,7 @@ ScrollTrigger.create({ trigger:sec, start:'top bottom', end:'bottom top', onUpda
 
 /* ---------- saída: a cena fica presa embaixo e os serviços sobem por cima ---------- */
 const scene = $('.gl-scene');
-const stick = () => { scene.style.top = Math.min(0, innerHeight - scene.offsetHeight) + 'px'; };
+const stick = () => { scene.style.top = Math.min(0, (HOVER ? innerHeight : glVH) - scene.offsetHeight) + 'px'; };
 stick(); const goRender = stick;
 addEventListener('resize', goRender);
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { measure(); stick(); render(); ScrollTrigger.refresh(); }, 150));
