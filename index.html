@@ -22,6 +22,11 @@
 <meta property="og:image:alt" content="Não somos uma agência que atende o mercado financeiro. Somos uma agência feita para ele.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"FMA · Financial Markets Agency","url":"https://fma-global.com/","logo":"https://fma-global.com/img/apple-touch-icon.png","description":"Não somos uma agência que atende o mercado financeiro. Somos uma agência feita para ele. Estratégia, conteúdo e eventos para marcas do setor."}</script>
+<link rel="preload" href="assets/fonts/movark-light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/movark-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" as="script">
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" as="script">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" as="script">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=Sora:wght@300;400;600&display=swap">
@@ -1779,22 +1784,22 @@ const holdTour = e => { if (!touring) return; if (e.type === 'keydown' && !['Arr
 ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, holdTour, { passive:false, capture:true }));
 async function tour(target){
   if (touring) return;
-  if (!st || !lenis || RM || scrollY >= st.end - 4){ if (lenis) lenis.scrollTo(target, { duration:1.8 }); else target.scrollIntoView({ behavior:'smooth' }); return; }
+  if (!st || !lenis || RM || scrollY >= st.end - 4){ if (lenis) lenis.scrollTo(target, { duration:1.7 }); else target.scrollIntoView({ behavior:'smooth' }); return; }
   touring = true; tourCut = false;
-  const READ = 500; // tempo de leitura de cada frase (1 s a menos que antes)
-  const seg = (a, b) => 1.1 + Math.abs(b - a)*4.2; // duração de cada trecho (s), proporcional ao tamanho da transição
+  const TELA = 1.7, ANDA = 1.25; // cada tela dura 1,7 s: 1,25 s de movimento e o resto de leitura
   while (!tourCut){
     const p = st.progress, next = REST.find(r => r > p + .02); if (next === undefined) break;
-    await new Promise(res => lenis.scrollTo(st.start + next*(st.end - st.start), { duration:seg(p, next), easing:t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2, force:true, onComplete:res }));
-    if (tourCut) break; if (window.__dbgTour) console.log('tour seg done', next, performance.now()|0);
-    for (let k = 0; k < 40 && !sceneAt(next) && !tourCut; k++) await sleep(40); if (window.__dbgTour) console.log('tour scene ok', next, performance.now()|0);
-    if (next >= 1) break;      // o portal leva direto aos projetos
-    await sleep(READ);
+    const t0 = performance.now(), fim = next >= 1;
+    // a última tela (portal) já segue direto até a seção pedida, se ela estiver logo depois
+    const alvo = fim ? Math.max(st.end, Math.min(st.end + innerHeight*1.2, scrollY + target.getBoundingClientRect().top)) : st.start + next*(st.end - st.start);
+    await new Promise(res => lenis.scrollTo(alvo, { duration:fim ? TELA : ANDA, easing:t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2, force:true, onComplete:res }));
+    if (tourCut || fim) break;
+    for (let k = 0; k < 40 && !sceneAt(next) && !tourCut; k++) await sleep(25);
+    await sleep(Math.max(0, TELA*1000 - (performance.now() - t0)));
   }
   const cut = tourCut; touring = false; tourCut = false;
   if (cut) return; // a pessoa assumiu a rolagem
-  await sleep(150);
-  if (Math.abs(target.getBoundingClientRect().top) > 4) lenis.scrollTo(target, { duration:2, easing:t => 1 - Math.pow(1 - t, 3) });
+  if (Math.abs(target.getBoundingClientRect().top) > 4) lenis.scrollTo(target, { duration:1.7, easing:t => 1 - Math.pow(1 - t, 3) });
 }
 window.__tour = t => tour(t);
 /* ---------- ABERTURA EM BLOCOS (até a seta): cada gesto toca o bloco seguinte inteiro ----------
@@ -2270,13 +2275,17 @@ window.__hasCase = i => hasC(MINI[i]);
 const HOME_SL = () => matchMedia('(max-width:767px)').matches ? [.8, 350, 438] : [1.04, 600, 580];
 const N = CASES.length, pad = n => String(n).padStart(2, '0');
 
+/* peso: os cards (home e galeria) usam uma versão pequena da mesma capa, em assets/cards; a foto inteira só baixa ao abrir o case.
+   Trocou a capa de um case? Gere de novo o arquivo em assets/cards (home: 1200 px de largura; galeria: 600 px de altura). */
+const CARDS = new Set(['ale-00','anatomia-10.8','boleta-11.2','bv-00','dinheiro-88.0','eudev-14.7','f1-00','foro-00','golf-00','ix360-00','lehman-00','logo3d-0.6','madrid-00','mib-00','onca-49.1','porsche-00','porsche-15.5','psi-00','rally-00','salaix-00','shark-00','stock-00','wb-00','wec-00','ws-7.8','xsummit-00','zero-00']);
+const cardSrc = window.__cardSrc = s => { const n = s && s.split('/').pop().replace(/\.jpg$/, ''); return s && s.startsWith('assets/cases/') && CARDS.has(n) ? `assets/cards/${n}.webp` : s; };
 /* ---------- montagem: sequência livre, sem tela presa ---------- */
 const flow = $('.cs-flow'), hud = $('.cs-hud');
 hud.querySelector('span').textContent = '/ ' + pad(N);
 const preIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ window.__preCase && window.__preCase(CASES[+e.target.dataset.i]); preIO.unobserve(e.target); } }), { rootMargin:'60% 0px' });
 const items = CASES.map((k, i) => {
   const a = document.createElement('article'); a.className = 'cs-item' + (i % 2 ? ' rev' : ''); a.dataset.i = i;
-  a.innerHTML = `<div class="cs-fly"><div class="cs-media"><div class="cs-tilt"><div class="cs-img">${(t => !t ? `<img src="${k.img}" alt="" draggable="false">` : media(t.m, '', t.pos))(hasM(k) ? thumbOf(k, HOME_SL()) : null)}</div><div class="cs-shade"></div></div></div></div>
+  a.innerHTML = `<div class="cs-fly"><div class="cs-media"><div class="cs-tilt"><div class="cs-img">${(t => !t ? `<img src="${k.img}" alt="" draggable="false">` : media(t.m, '', t.pos).replace(`src="${t.m.img}"`, `loading="lazy" src="${cardSrc(t.m.img)}"`))(hasM(k) ? thumbOf(k, HOME_SL()) : null)}</div><div class="cs-shade"></div></div></div></div>
     <div class="cs-txt"><span class="cs-big" aria-hidden="true">${pad(i + 1)}</span><div class="cs-meta"><span class="cs-count">${pad(i + 1)} / ${pad(N)}</span><span class="cs-chip">${k.c}</span></div>
     <h3 class="cs-title"><span>${k.t}</span></h3><p class="cs-desc">${k.d}</p>
     ${hasC(k) ? `<button class="cs-go" type="button">Explorar case ${svgArrow('url(#csg)')}</button>` : '<span class="cs-go cs-soon">Case em breve</span>'}</div>`;
@@ -2445,12 +2454,11 @@ function demoMedia(k){
 }
 /* distribui as mídias pelas telas do modelo */
 /* fotos reais dos cases já carregadas antes de abrir (sem animação de carregamento) */
-/* peso: na abertura só a capa de cada case; as outras fotos de um case baixam quando ele chega perto da tela,
+/* peso: na abertura nenhuma foto de case; as fotos de um case baixam quando ele chega perto da tela,
    quando o mouse passa no card ou ao abrir (window.__preCase) */
 const preImg = x => { const src = typeof x === 'string' ? x : x && x.poster; if (src){ const im = new Image(); im.decoding = 'async'; im.src = src; } };
 const PRE = new WeakSet();
 window.__preCase = k => { if (!k || PRE.has(k)) return; PRE.add(k); (k.m || []).forEach(preImg); };
-setTimeout(() => [...CASES, ...(typeof MINI !== 'undefined' ? MINI : [])].forEach(k => preImg((k.m || [])[0])), 1500);
 function planCase(k){
   const all = (k.m && k.m.length ? (MIDIAS !== null ? k.m.slice(0, MIDIAS) : k.m) : demoMedia(k)).map(MED);
   const W = innerWidth, H = innerHeight, V = isVert(), used = new Set(), left = () => all.length - used.size;
@@ -2734,7 +2742,7 @@ const GL = MI.map((m, i) => ({ m, i })).filter(x => x.m.m && x.m.m.length)
   .map(({ m, i }, j) => {
     /* regras de imagem: o card toma a proporção da mídia. Com texto, exata; foto, varia até ±12% para o grid não ficar duro */
     const g = m.gm, VAR = [1, .9, 1.1, .94, 1.06], a = Math.min(1.9, Math.max(.5, g.txt ? g.ar : g.ar*VAR[j % VAR.length]));
-    return { img:m.img, cv:m.cv, t:m.t, c:m.c.split(' · ')[0], a, p:'50% 45%', real:true, tone:null, i }; });
+    return { img:window.__cardSrc(m.img), cv:m.cv, t:m.t, c:m.c.split(' · ')[0], a, p:'50% 45%', real:true, tone:null, i }; });
 /* thumbs em vídeo: um <video> por case (escondido) desenhado nos cards visíveis — leve mesmo com o grid repetido */
 GL.forEach(it => { if (!it.cv) return; const v = document.createElement('video');
   Object.assign(v, { muted:true, loop:true, playsInline:true, preload:'none' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.dataset.thumb = '1'; it.vid = v; });
@@ -2832,7 +2840,7 @@ function build(){
     seq.forEach(it => {
       const f = document.createElement('figure'); f.className = 'gl-card';
       f.style.width = (cf.h*it.a).toFixed(2) + 'px'; f.style.height = cf.h.toFixed(2) + 'px';
-      f.innerHTML = `<img src="${it.img}" alt="" draggable="false" style="object-position:${it.p}">${it.vid ? '<canvas class="gl-v"></canvas>' : ''}<figcaption><span class="gl-tag"><i></i>${it.c}</span><b class="gl-t">${it.t.split(' ').map((w, k) => `<span class="w"><span style="--i:${k}">${w}</span></span>`).join(' ')}</b></figcaption>`;
+      f.innerHTML = `<img loading="lazy" decoding="async" src="${it.img}" alt="" draggable="false" style="object-position:${it.p}">${it.vid ? '<canvas class="gl-v"></canvas>' : ''}<figcaption><span class="gl-tag"><i></i>${it.c}</span><b class="gl-t">${it.t.split(' ').map((w, k) => `<span class="w"><span style="--i:${k}">${w}</span></span>`).join(' ')}</b></figcaption>`;
       row.appendChild(f);
       const cvs = f.querySelector('.gl-v');
       if (cvs){ const d = Math.min(1.5, devicePixelRatio || 1); cvs.width = Math.round(cf.h*it.a*1.1*d); cvs.height = Math.round(cf.h*1.1*d); cvs._g = cvs.getContext('2d'); cvs._it = it; glIO.observe(cvs); }
@@ -3649,7 +3657,7 @@ void main(){
   const mkVideo = (url, auto) => {
     const v = document.createElement('video');
     Object.assign(v, { muted:true, loop:true, playsInline:true, autoplay:auto, preload:'auto' });
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = url; return v;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (auto) v.src = url; return v;
   };
   const video = mkVideo(`${HA}sem24_1280.mp4`, true);
   const slow = mkVideo(`${HA}com96_1280.mp4`, false);
@@ -3683,7 +3691,11 @@ void main(){
   watch(slow, () => { comNew = true; comFresh = true; });
   let comActive = false, semPaused = false, ativo = true;
   const tryPlay = () => { if (!ativo) return; if (!semPaused) video.play().catch(() => {}); if (comActive) slow.play().catch(() => {}); };
-  tryPlay(); slow.load();
+  tryPlay();
+  // a câmera lenta depende do mouse: no toque nem baixa; no computador, só depois da página carregada
+  const baixarLenta = () => { if (TOQUE || RM || slow.src) return; slow.src = `${HA}com96_1280.mp4`; slow.load(); };
+  const depois = () => setTimeout(baixarLenta, 1200);
+  if (document.readyState === 'complete') depois(); else addEventListener('load', depois, { once:true });
   let lastRate = 1, lastRateAt = 0;
   function setRate(r, now, force){ r = Math.round(r*20)/20; if (r === lastRate || (!force && now - lastRateAt < 60)) return; slow.playbackRate = lastRate = r; lastRateAt = now; }
 
@@ -3733,7 +3745,7 @@ void main(){
       f = 1 - smooth01(manH*.22, manH*1.05, d);
     }
     if (!st.want && f > .5) st.want = true; else if (st.want && f < .3) st.want = false;
-    if ((st.want || f > CFG.preparar) && !comActive && !RM){
+    if ((st.want || f > CFG.preparar) && !comActive && !RM && slow.readyState >= 2){
       slow.currentTime = video.currentTime % (slow.duration || 10.04); setRate(1, now, true);
       comFresh = false; slow.play().catch(() => {}); comActive = true;
     }
@@ -3774,20 +3786,21 @@ const slot = $('#ativ-slot'), lema = $('.ativ-lema p');
 root.classList.add('cursor-seta'); if (TOQUE) root.classList.add('modo-toque');
 let ativado = false;
 
-// Carregamento: as imagens da página e as fontes (no máximo 6 s); a barra do rodapé mostra o progresso.
-const imgs = $$('img'); let carregados = 0;
+// Carregamento: só o que aparece agora (a seta e a foto da hero) e as fontes, no máximo 2,5 s; a barra do rodapé mostra o progresso.
+// O resto da página baixa depois, conforme a rolagem.
+const imgs = [...$$('img', ativ), ...$$('#homem-parado img')]; let carregados = 0;
 const barra = $('.ativ-carregando span');
 const conta = () => { carregados += 1; barra.style.transform = `scaleX(${Math.min(1, carregados/(imgs.length || 1))})`; };
 const carregamento = Promise.race([
   Promise.all(imgs.map(img => img.complete ? (conta(), Promise.resolve()) : new Promise(r => { img.addEventListener('load', () => { conta(); r(); }, { once:true }); img.addEventListener('error', r, { once:true }); }))
     .concat(document.fonts ? [document.fonts.ready] : [])),
-  new Promise(r => setTimeout(r, 6000)) ]);
+  new Promise(r => setTimeout(r, 2500)) ]);
 // carregado: enquanto a seta não encaixa, a barra pulsa
 carregamento.then(() => { if (!ativado) $('.ativ-carregando').classList.add('espera'); });
 
 /* ---------- seta 3D (Three.js): ouro metálico com chanfro, inclina com o movimento ---------- */
+// A seta plana já responde na hora; a 3D entra no lugar dela quando o arquivo termina de baixar.
 let THREE = null;
-try { THREE = await import('./assets/three.module.min.js'); } catch (e) { THREE = null; }
 const DIST = 2500;
 const FRACAO_SETA = 500/(2*DIST*Math.tan((30/2)*Math.PI/180));
 function criarSeta3D(lado){
@@ -3853,13 +3866,15 @@ function criarSeta3D(lado){
 
 /* ---------- cursor-seta com ímã (só a ativação usa) ---------- */
 const cur = $('#cursor'), setaEl = cur.querySelector('.cursor-seta');
-const LADO_3D = 330, seta3d = criarSeta3D(LADO_3D);
-if (seta3d){
+const LADO_3D = 330; let seta3d = null;
+setaEl.innerHTML = `<svg viewBox="0 0 500 500" aria-hidden="true"><defs><linearGradient id="cgs" x1="0.155" y1="1.051" x2="0.882" y2="-0.026"><stop stop-color="#C47B25"/><stop offset="0.19" stop-color="#FEBD5E"/><stop offset="0.6" stop-color="#C47B25"/><stop offset="0.87" stop-color="#FEC15E"/><stop offset="1" stop-color="#C47A25"/></linearGradient></defs><path d="${SETA_D}" fill="url(#cgs)"/></svg>`;
+import('./assets/three.module.min.js').then(mod => {
+  if (ativado || travado || !rodando) return; // já encaixou: não precisa mais da 3D
+  THREE = mod; seta3d = criarSeta3D(LADO_3D); if (!seta3d) return;
+  setaEl.innerHTML = '';
   setaEl.classList.add('em-3d'); seta3d.canvas.className = 'seta-3d-canvas';
   seta3d.canvas.style.transform = `translate(-50%, -50%) scale(${40/(LADO_3D*FRACAO_SETA)})`; setaEl.appendChild(seta3d.canvas);
-} else {
-  setaEl.innerHTML = `<svg viewBox="0 0 500 500" aria-hidden="true"><defs><linearGradient id="cgs" x1="0.155" y1="1.051" x2="0.882" y2="-0.026"><stop stop-color="#C47B25"/><stop offset="0.19" stop-color="#FEBD5E"/><stop offset="0.6" stop-color="#C47B25"/><stop offset="0.87" stop-color="#FEC15E"/><stop offset="1" stop-color="#C47A25"/></linearGradient></defs><path d="${SETA_D}" fill="url(#cgs)"/></svg>`;
-}
+}).catch(() => {});
 // No toque não há cursor: a seta fica numa "doca" no pé da tela e voa até o encaixe tocado.
 const doca = () => ({ x:innerWidth/2, y:innerHeight - 170 });
 const mouse = TOQUE ? { ...doca(), visto:true } : { x:innerWidth/2, y:innerHeight*.78, visto:false };
@@ -3977,7 +3992,7 @@ async function aoEncaixar(){
     gsap.fromTo(halo, { opacity:0, scale:.55 }, { opacity:1, scale:1, duration:1.1, ease:EASE_OUT, delay:.08 });
     gsap.fromTo(peca, { scale:1 }, { scale:1.05, duration:.14, yoyo:true, repeat:1, ease:EASE_OUT });
   }
-  await Promise.all([carregamento, new Promise(r => setTimeout(r, 900))]);
+  await Promise.all([carregamento, new Promise(r => setTimeout(r, 700))]);
   revelar();
 }
 
