@@ -1,0 +1,6 @@
+# Buscadores e assistentes de IA podem ler o site inteiro
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://fma-global.com/sitemap.xml
